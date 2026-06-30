@@ -1,0 +1,6 @@
+/node_modules
+appliedJobs.json
+seenJobs.json
+resume.pdf
+matchedJobs.json
+.env*

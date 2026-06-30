@@ -1,0 +1,67 @@
+[
+  {
+    "companyName": "Wells Fargo",
+    "atsType": "workday",
+    "tenant": "wf",
+    "site": "WellsFargoJobs",
+    "workdayDomain": "wd1.myworkdaysite.com",
+    "urlPrefix": "/recruiting/wf/WellsFargoJobs",
+    "active": true,
+    "filters": {
+      "locationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]
+    }
+  },
+  {
+    "companyName": "Mastercard",
+    "atsType": "workday",
+    "tenant": "mastercard",
+    "site": "CorporateCareers",
+    "workdayDomain": "mastercard.wd1.myworkdayjobs.com",
+    "urlPrefix": "/en-US/CorporateCareers",
+    "active": true,
+    "filters": {
+      "locations": [
+        "8eab563831bf10acbc722e4859721571",
+        "8eab563831bf10acbb7b5bf86d570af1",
+        "8eab563831bf10acb97b7fba5feff76e"
+      ],
+      "jobFamilyGroup": ["189119ebe266100103737c3d6a6e0000"]
+    }
+  },
+  {
+    "companyName": "PwC",
+    "atsType": "workday",
+    "tenant": "pwc",
+    "site": "Global_Experienced_Careers",
+    "workdayDomain": "pwc.wd3.myworkdayjobs.com",
+    "urlPrefix": "/en-US/Global_Experienced_Careers",
+    "active": true,
+    "filters": {
+      "jobFamilyGroup": ["b38cfc0f829110144280fa7cb7390000"],
+      "locations": [
+        "e57e6863118d017a7a40f887342b36c7",
+        "e57e6863118d0159272aef87342b2cc7",
+        "393a0869abd710143a2beaf60b670000"
+      ]
+    }
+  },
+  {
+    "companyName": "Salesforce",
+    "atsType": "workday",
+    "tenant": "salesforce",
+    "site": "External_Career_Site",
+    "workdayDomain": "salesforce.wd12.myworkdayjobs.com",
+    "urlPrefix": "/en-US/External_Career_Site",
+    "active": true,
+    "filters": {
+      "jobFamilyGroup": ["14fa3452ec7c1011f90d0002a2100000"],
+      "locations": [
+        "2c2bf80869591012453ab08dba870000",
+        "8ef61f627eb01012453a9ce004d20000",
+        "1038e944b11010124539eb4950f50000",
+        "1038e944b1101012453a0fff44b80000",
+        "1038e944b1101012453f5b10dc370000"
+      ]
+    }
+  }
+]
