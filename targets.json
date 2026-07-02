@@ -63,5 +63,61 @@
         "1038e944b1101012453f5b10dc370000"
       ]
     }
+  },
+  {
+    "companyName": "NatWest",
+    "atsType": "workday",
+    "tenant": "rbs",
+    "site": "RBS",
+    "workdayDomain": "rbs.wd3.myworkdayjobs.com",
+    "urlPrefix": "/en-US/RBS",
+    "active": true,
+    "filters": {
+      "jobFamilyGroup": ["fd2c157204cd017f69bbe493c30c681d"],
+      "locationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]
+    }
+  },
+  {
+    "companyName": "Accenture",
+    "atsType": "workday",
+    "tenant": "accenture",
+    "site": "AccentureCareers",
+    "workdayDomain": "accenture.wd103.myworkdayjobs.com",
+    "urlPrefix": "/en-US/AccentureCareers",
+    "active": true,
+    "filters": {
+      "jobFamilyGroup": ["bb69a804fb120130e52200ed1301d275"],
+      "locationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]
+    }
+  },
+  {
+    "companyName": "Google",
+    "atsType": "workday",
+    "tenant": "google",
+    "site": "GOCJobs",
+    "workdayDomain": "google.wd501.myworkdayjobs.com",
+    "urlPrefix": "/en-US/GOCJobs",
+    "active": true,
+    "filters": {
+      "jobFamilyGroup": ["5f16dbd10dca10016802224a4b310000"],
+      "locations": [
+        "e4c5eb1fa09a01a91a74fb6e2f0c390a",
+        "358e8b1ca6591001edb34105acff0000",
+        "ec9dc3fcac9b108ca2c7080b2ea06876"
+      ]
+    }
+  },
+  {
+    "companyName": "Adobe",
+    "atsType": "workday",
+    "tenant": "adobe",
+    "site": "external_experienced",
+    "workdayDomain": "adobe.wd5.myworkdayjobs.com",
+    "urlPrefix": "/en-US/external_experienced",
+    "active": true,
+    "filters": {
+      "jobFamilyGroup": ["591af8b812fa10737af39db3d96eed9f"],
+      "locationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]
+    }
   }
 ]
