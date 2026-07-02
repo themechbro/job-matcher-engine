@@ -10,7 +10,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@google/genai": "^2.10.0",
     "axios": "^1.18.1",
+    "dotenv": "^16.6.1",
     "fs": "^0.0.1-security",
     "pdf-parse": "^2.4.5"
   }

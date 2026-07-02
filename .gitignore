@@ -4,3 +4,5 @@ seenJobs.json
 resume.pdf
 matchedJobs.json
 .env*
+test.js
+resumeProfile.json

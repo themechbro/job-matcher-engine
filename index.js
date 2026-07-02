@@ -1,30 +1,33 @@
+require("dotenv").config();
 const fs = require("fs");
 const readline = require("node:readline/promises");
 const targets = require("./targets.json");
-const skillsDictionary = require("./skillsDictionary.json");
 const { scrapeWorkdayJobs, fetchJobDetail } = require("./workdayScraper");
-const { extractResumeText } = require("./resumeParser");
-const { extractDictionarySkills, scoreJobAgainstResume } = require("./scorer");
+const { scoreJobAgainstResume } = require("./scorer");
+const { checkExperienceWarning } = require("./experienceChecker");
+const { parseResumeWithLLM } = require("./resumeProfiler");
 
 const SEEN_JOBS_FILE = "./seenJobs.json";
-const RESUME_PDF_PATH = "./resume.pdf"; // <- set this to your actual path
-const SCORE_THRESHOLD = 50; // arbitrary starting point — tune after first real run
+const SCORE_THRESHOLD = 50;
 const APPLIED_JOBS_FILE = "./appliedJobs.json";
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+const RESUME_PROFILE_FILE = "./resumeProfile.json";
 
 const SENIOR_TITLE_KEYWORDS = [
   "lead",
+  "senior",
   "staff",
   "principal",
   "director",
+  "avp",
   "vp",
   "vice president",
   "head of",
   "manager",
 ];
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function checkSeniorityWarning(title) {
   const lower = title.toLowerCase();
@@ -61,17 +64,35 @@ function saveAppliedJobs(applied) {
   fs.writeFileSync(APPLIED_JOBS_FILE, JSON.stringify(applied, null, 2));
 }
 
+function loadResumeProfile() {
+  if (!fs.existsSync(RESUME_PROFILE_FILE)) {
+    console.error("❌ resumeProfile.json not found.");
+    console.error("   Run this first: node index.js --parse-resume");
+    process.exit(1);
+  }
+  const profile = JSON.parse(fs.readFileSync(RESUME_PROFILE_FILE, "utf-8"));
+  console.log(
+    `📋 Resume profile loaded (generated: ${profile.generatedAt?.slice(0, 10) || "unknown"})`,
+  );
+  console.log(
+    `   Role: ${profile.currentRole} | Experience: ${profile.totalYearsExperience} yrs | Skills: ${profile.mySkills?.length || 0}\n`,
+  );
+  return profile;
+}
+
 async function runEngine() {
+  // --parse-resume: generate resumeProfile.json from resume PDF then exit
+  if (process.argv.includes("--parse-resume")) {
+    await parseResumeWithLLM();
+    return;
+  }
+
   console.log("🚀 Starting Job Matcher Engine...\n");
 
+  const resumeProfile = loadResumeProfile();
   const seenJobs = loadSeenJobs();
-  const resumeText = await extractResumeText(RESUME_PDF_PATH);
-  const resumeSkillEntries = extractDictionarySkills(
-    resumeText,
-    skillsDictionary,
-  );
-
   const matchedJobs = [];
+
   const FORCE_RESCAN = process.argv.includes("--force");
   const companyFilter = getCompanyFilter();
 
@@ -81,9 +102,9 @@ async function runEngine() {
       (t) => slugify(t.companyName) === companyFilter,
     );
     if (targetsToRun.length === 0) {
-      console.log(`⚠️ No target matches --company=${companyFilter}.`);
+      console.log(`⚠️  No target matches --company=${companyFilter}`);
       console.log(
-        `Available: ${targets.map((t) => slugify(t.companyName)).join(", ")}`,
+        `   Available: ${targets.map((t) => slugify(t.companyName)).join(", ")}`,
       );
       return;
     }
@@ -108,15 +129,14 @@ async function runEngine() {
       const jdText = await fetchJobDetail(target, job.rawPath);
       if (!jdText) {
         console.log(
-          `  ⚠️ No JD text for "${job.title}" — detail endpoint returned nothing.`,
+          `  ⚠️  No JD text for "${job.title}" — detail endpoint returned nothing.`,
         );
         continue;
       }
 
       const { score, matched, missing, jdSkillCount } = scoreJobAgainstResume(
         jdText,
-        resumeSkillEntries,
-        skillsDictionary,
+        resumeProfile,
       );
 
       if (score === null) {
@@ -129,6 +149,7 @@ async function runEngine() {
       console.log(
         `  [debug] "${job.title}" — dictionary hits: ${jdSkillCount}, score: ${score}%`,
       );
+
       if (score >= SCORE_THRESHOLD) {
         matchedJobs.push({
           ...job,
@@ -136,8 +157,13 @@ async function runEngine() {
           matched,
           missing,
           seniorityWarning: checkSeniorityWarning(job.title),
+          experienceWarning: checkExperienceWarning(
+            jdText,
+            resumeProfile.totalYearsExperience,
+          ),
         });
       }
+
       await sleep(1500 + Math.random() * 1500);
     }
   }
@@ -153,9 +179,12 @@ async function runEngine() {
       `[${i + 1}] [${job.score}%] ${job.company} — ${job.title} (${job.location})`,
     );
     console.log(`  ${job.url}`);
-    if (job.seniorityWarning) console.log(`  ⚠️ ${job.seniorityWarning}`);
-    if (job.matched.length) console.log(`  Matched: ${job.matched.join(", ")}`);
-    if (job.missing.length) console.log(`  Gaps: ${job.missing.join(", ")}`);
+    if (job.seniorityWarning) console.log(`  ⚠️  ${job.seniorityWarning}`);
+    if (job.experienceWarning) console.log(`  ⚠️  ${job.experienceWarning}`);
+    if (job.matched.length)
+      console.log(`  Matched : ${job.matched.join(", ")}`);
+    if (job.missing.length)
+      console.log(`  Gaps    : ${job.missing.join(", ")}`);
   });
 
   fs.writeFileSync("./matchedJobs.json", JSON.stringify(matchedJobs, null, 2));
@@ -175,12 +204,12 @@ async function runEngine() {
       .map((s) => s.trim())
       .filter(Boolean)
       .map(Number);
-    const appliedJobs = loadAppliedJobs();
 
+    const appliedJobs = loadAppliedJobs();
     for (const idx of indices) {
       const job = matchedJobs[idx - 1];
       if (!job) {
-        console.log(`  ⚠️ "${idx}" is not a valid job number — skipped.`);
+        console.log(`  ⚠️  "${idx}" is not a valid job number — skipped.`);
         continue;
       }
       appliedJobs[job.jobId] = {
@@ -192,7 +221,6 @@ async function runEngine() {
       };
       console.log(`  ✅ Logged: ${job.title}`);
     }
-
     saveAppliedJobs(appliedJobs);
   }
 }
