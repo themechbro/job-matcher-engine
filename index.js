@@ -2,10 +2,10 @@ require("dotenv").config();
 const fs = require("fs");
 const readline = require("node:readline/promises");
 const targets = require("./targets.json");
-const { scrapeWorkdayJobs, fetchJobDetail } = require("./workdayScraper");
 const { scoreJobAgainstResume } = require("./scorer");
 const { checkExperienceWarning } = require("./experienceChecker");
 const { parseResumeWithLLM } = require("./resumeProfiler");
+const { scrapeJobs, fetchJobDetail } = require("./scraper");
 
 const SEEN_JOBS_FILE = "./seenJobs.json";
 const SCORE_THRESHOLD = 50;
@@ -80,10 +80,37 @@ function loadResumeProfile() {
   return profile;
 }
 
+function showAppliedStats() {
+  const applied = loadAppliedJobs();
+  const entries = Object.values(applied);
+  if (entries.length === 0) {
+    console.log("No jobs logged yet in appliedJobs.json");
+    return;
+  }
+
+  const byCompany = entries.reduce((acc, job) => {
+    acc[job.company] = (acc[job.company] || 0) + 1;
+    return acc;
+  }, {});
+
+  console.log(`\n📊 Applied Jobs Summary`);
+  console.log(`   Total applied : ${entries.length}`);
+  console.log(`   By company:`);
+  Object.entries(byCompany)
+    .sort((a, b) => b[1] - a[1])
+    .forEach(([company, count]) => {
+      console.log(`     ${company}: ${count}`);
+    });
+}
+
 async function runEngine() {
   // --parse-resume: generate resumeProfile.json from resume PDF then exit
   if (process.argv.includes("--parse-resume")) {
     await parseResumeWithLLM();
+    return;
+  }
+  if (process.argv.includes("--stats")) {
+    showAppliedStats();
     return;
   }
 
@@ -111,10 +138,10 @@ async function runEngine() {
   }
 
   for (const target of targetsToRun) {
-    if (!target.active || target.atsType !== "workday") continue;
+    if (!target.active) continue;
 
     console.log(`Scraping ${target.companyName}...`);
-    const jobs = await scrapeWorkdayJobs(target);
+    const jobs = await scrapeJobs(target);
     const newJobs = FORCE_RESCAN
       ? jobs
       : jobs.filter((job) => !seenJobs[job.jobId]);
