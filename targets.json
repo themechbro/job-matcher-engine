@@ -119,5 +119,69 @@
       "jobFamilyGroup": ["591af8b812fa10737af39db3d96eed9f"],
       "locationCountry": ["c4f78be1a8f14da0ab49ce1162348a5e"]
     }
+  },
+  {
+    "companyName": "Razorpay",
+    "atsType": "greenhouse",
+    "token": "razorpaysoftwareprivatelimited",
+    "active": true,
+    "filters": {
+      "location": "India"
+    }
+  },
+  {
+    "companyName": "Appian",
+    "atsType": "greenhouse",
+    "token": "appian",
+    "active": true,
+    "filters": {
+      "location": "India"
+    }
+  },
+  {
+    "companyName": "DigiCert",
+    "atsType": "greenhouse",
+    "token": "digicert",
+    "active": true,
+    "filters": {
+      "location": "India"
+    }
+  },
+  {
+    "companyName": "Dunnhumby",
+    "atsType": "greenhouse",
+    "token": "dunnhumby",
+    "active": true,
+    "filters": {
+      "location": "India"
+    }
+  },
+  {
+    "companyName": "6sense",
+    "atsType": "greenhouse",
+    "token": "6sense",
+    "active": true,
+    "filters": { "location": "India" }
+  },
+  {
+    "companyName": "Agoda",
+    "atsType": "greenhouse",
+    "token": "agoda",
+    "active": true,
+    "filters": { "location": "India" }
+  },
+  {
+    "companyName": "Rubrik",
+    "atsType": "greenhouse",
+    "token": "rubrik",
+    "active": true,
+    "filters": { "location": "India" }
+  },
+  {
+    "companyName": "Postman",
+    "atsType": "greenhouse",
+    "token": "postman",
+    "active": true,
+    "filters": { "location": "India" }
   }
 ]
